@@ -308,7 +308,8 @@ class IncompleteCollection:
 
 
 # 2. 대한병원협회 웹 스크래퍼 (BeautifulSoup)
-KHA_TIMEOUT = (5, 30)
+# 연결 5초에서 끊긴 실패가 반복돼(로그의 "read timeout=5") 연결 제한을 15초로 늘린다.
+KHA_TIMEOUT = (15, 30)
 
 
 def fetch_kha_notices():
