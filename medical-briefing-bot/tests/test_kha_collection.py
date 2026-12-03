@@ -43,6 +43,7 @@ class KhaCollectionTests(unittest.TestCase):
         self.assertEqual(len(result), 4)
         self.assertEqual(request.call_count, 3)
         self.assertEqual(request.call_args.kwargs["timeout"], collector.KHA_TIMEOUT)
+        self.assertGreaterEqual(collector.KHA_TIMEOUT[0], 15)
         self.assertGreaterEqual(collector.KHA_TIMEOUT[1], 30)
 
     def test_later_page_failure_keeps_earlier_pages_and_marks_incomplete(self):
