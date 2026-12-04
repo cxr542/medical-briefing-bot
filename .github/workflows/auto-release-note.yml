@@ -1,9 +1,8 @@
 name: Auto release note
 
 on:
-  pull_request_target:
+  push:
     branches: [main]
-    types: [closed]
   workflow_dispatch:
     inputs:
       pr_number:
@@ -29,16 +28,11 @@ concurrency:
 
 jobs:
   append-release-note:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.merged == true &&
-      contains(github.event.pull_request.labels.*.name, 'release-note') &&
-      !startsWith(github.event.pull_request.head.ref, 'automation/release-note/pr-')))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || !github.event.deleted)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Never check out or execute a pull_request_target head or PR artifact.
+      # Run trusted main code only; never check out a PR head.
       - uses: actions/checkout@v4
         with:
           ref: main
@@ -59,8 +53,18 @@ jobs:
             const repository = `${context.repo.owner}/${context.repo.repo}`;
             try {
               let results;
-              if (context.eventName === 'pull_request_target') {
-                results = [await generateNotePR({ github, repository, number: context.payload.pull_request.number, dryRun: false })];
+              if (context.eventName === 'push') {
+                // Resolve the PR for the exact pushed tip, not the latest merged PR.
+                // For historical or batched merges use manual reconciliation.
+                const matches = (await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit, {
+                  ...context.repo, commit_sha: context.sha, per_page: 100,
+                })).filter(pr => pr.merged_at && pr.merge_commit_sha === context.sha &&
+                  pr.base?.ref === 'main' && pr.base.repo?.full_name === repository);
+                if (matches.length > 1) throw new Error('Multiple source PRs matched the main commit.');
+                results = matches.length === 1
+                  ? [await generateNotePR({ github, repository, number: matches[0].number, dryRun: false })]
+                  : [];
+                if (!results.length) core.info('No merged source PR matched this main commit.');
               } else {
                 const rawNumber = process.env.SOURCE_PR_NUMBER || '';
                 const since = process.env.RECONCILE_SINCE || '';
