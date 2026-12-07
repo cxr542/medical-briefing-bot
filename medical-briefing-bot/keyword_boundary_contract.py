@@ -75,8 +75,12 @@ def boundary_decision(token: str, parts: list[Morph]) -> Decision:
     nominal = all(re.fullmatch(r"NNG|NNP|NNB|NR|NP|SL|SH|SN|XPN|XSN|SO", p.tag)
                   for p in parts[:boundary])
     if 0 < boundary < len(parts) and nominal:
-        value = token[:parts[boundary].position]
-        return Decision(original=token, decision="NORMALIZE_NOUN", normalized=value)
+        position = parts[boundary].position
+        # Kiwi는 축약형('땐' = '때' + 'ᆫ', '내' = '나' + '의')의 형태소 위치를
+        # 모두 0으로 보고한다. 그때 접두사는 비거나 토큰 전체가 되어
+        # NORMALIZE_NOUN 계약(비어 있지 않은 접두사)을 어기므로 KEEP으로 남긴다.
+        if 0 < position < len(token):
+            return Decision(original=token, decision="NORMALIZE_NOUN", normalized=token[:position])
     return Decision(original=token, decision="KEEP", normalized=token)
 
 
