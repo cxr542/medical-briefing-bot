@@ -188,7 +188,7 @@ def parse_kdca_press_release_html(html: str, list_url: str, *, now=None):
             article_url = urljoin(list_url, href)
         else:
             seq_text = cells[0].get_text(" ", strip=True) if cells else ""
-            if not re.fullmatch(r"\d+", seq_text):
+            if not re.fullmatch(r"(?:No\.\s*)?\d+", seq_text):
                 continue
             article_url = f"{list_url}?page=1&srchColumn=title&srchWrd={quote(title)}"
 
