@@ -1,5 +1,25 @@
 [
   {
+    "id": "2026-12-25-pr-132",
+    "date": "2026.12.25",
+    "category": "버그 수정",
+    "title": "질병관리청 보도자료 수집 복구",
+    "summary": "PR #132 merge로 반영된 변경입니다.",
+    "issues": [],
+    "changes": [
+      "목록 번호 표기 변화로 수집되지 않던 질병관리청 보도자료를 다시 수집합니다."
+    ],
+    "verification": [
+      "PR merge 완료"
+    ],
+    "links": [
+      {
+        "label": "PR #132",
+        "url": "https://github.com/cxr542/medical-briefing-bot/pull/132"
+      }
+    ]
+  },
+  {
     "id": "2026-10-30-pr-119",
     "date": "2026.10.30",
     "category": "기능",
