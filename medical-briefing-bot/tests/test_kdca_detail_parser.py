@@ -50,6 +50,13 @@ class KdcaDetailParserTests(unittest.TestCase):
         self.assertEqual(article['source_detail_url'],LIST.replace('artclList.do','312868/artclView.do'))
         self.assertEqual(validated_source_detail_url(article),article['source_detail_url'])
 
+    def test_labeled_row_number_keeps_search_identity(self):
+        # The live list renders the number cell as "No. 8136", not a bare number.
+        articles=parse(row(seq='<em>No.</em>8136'))['articles']
+        self.assertEqual(len(articles),1)
+        self.assertIn('artclList.do?page=1',articles[0]['url'])
+        self.assertEqual(articles[0]['source_detail_url'],LIST.replace('artclList.do','312868/artclView.do'))
+
     def test_quoted_literal_variants_and_optional_whitespace_semicolon(self):
         for value in [CALL,CALL+';', ' \tjavascript: jf_viewArtcl( "kdca", "42", "312868" ); \n']:
             with self.subTest(value=value):
