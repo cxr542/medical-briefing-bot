@@ -7,9 +7,9 @@ const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const runnerPath = fileURLToPath(new URL('../scripts/collector-alert-runner.mjs', import.meta.url));
 const fetchMockPath = fileURLToPath(new URL('./fixtures/collector-alert-fetch-mock.mjs', import.meta.url));
 
-const runScenario = scenario => spawnSync(
+const runScenario = (scenario, args = []) => spawnSync(
   process.execPath,
-  ['--import', fetchMockPath, runnerPath],
+  ['--import', fetchMockPath, runnerPath, ...args],
   {
     cwd: repositoryRoot,
     encoding: 'utf8',
@@ -39,10 +39,12 @@ test('runner exits successfully for a degraded evaluation without an alert trans
   assert.match(result.stdout, /alert=NOT_TRIGGERED/);
 });
 
-test('runner succeeds after persisting a stale alert with an empty 201 response', () => {
+test('runner fails the run only after persisting a new alert and dispatching recovery', () => {
   const result = runScenario('stale-alert');
 
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /ALERT_ENGINE_NEW_ALERT: Collector/);
+  assert.match(result.stdout, /COLLECTOR_RECOVERY slot=.* status=RECOVERY_TRIGGERED/);
   assert.match(result.stdout, /ALERT source=Collector status=STALE/);
   assert.match(result.stdout, /ALERT_ENGINE_PERSISTED: transitions=1 active=1/);
   assert.doesNotMatch(result.stderr, /Unexpected end of JSON input/);
@@ -115,7 +117,8 @@ test('existing attempt for the missed slot is never dispatched again', () => {
 test('latest failed collector run prevents recovery dispatch', () => {
   const result = runScenario('collector-failed');
 
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /ALERT_ENGINE_NEW_ALERT: Collector/);
   assert.doesNotMatch(result.stdout, /TEST_DISPATCH_RECEIVED|COLLECTOR_RECOVERY/);
 });
 
@@ -130,7 +133,8 @@ test('collector success after a recovery attempt records RECOVERED', () => {
 test('collector failure after a recovery attempt records FAILED without retry', () => {
   const result = runScenario('recovery-failed');
 
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /ALERT_ENGINE_NEW_ALERT: Collector/);
   assert.match(result.stdout, /TEST_RECOVERY_STATUS=FAILED/);
   assert.doesNotMatch(result.stdout, /TEST_DISPATCH_RECEIVED/);
 });
@@ -168,4 +172,12 @@ test('failed pre-dispatch state persistence prevents dispatch', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Supabase REST request failed with HTTP 503\./);
   assert.doesNotMatch(result.stdout, /TEST_DISPATCH_RECEIVED/);
+});
+
+test('dry run reports a new alert without failing the run', () => {
+  const result = runScenario('stale-alert', ['--dry-run']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /ALERT source=Collector status=STALE/);
+  assert.doesNotMatch(result.stderr, /ALERT_ENGINE_NEW_ALERT/);
 });

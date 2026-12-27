@@ -7,6 +7,7 @@ export const CORE_SOURCE_HEALTH_KEYS = Object.freeze([
   '국가법령정보센터',
   '심평원 e-평가',
   '심평원 e-평가 (평가알림방)',
+  '보건의료자원포탈',
 ]);
 
 const coreSourceSet = new Set(CORE_SOURCE_HEALTH_KEYS);

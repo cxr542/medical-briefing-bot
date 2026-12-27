@@ -112,7 +112,9 @@ after the next expected runtime slot plus the existing two-hour grace.
 ## Recovery and duplicate scheduling
 
 The separate Collector Alert Engine workflow retains `*/15 * * * *` and evaluates
-health/recovery. Its workflow_dispatch accepts a dry-run option. Recovery can
+health/recovery. Its workflow_dispatch accepts a dry-run option. When a new alert opens,
+the run ends as failed after the state is saved, so GitHub's failed-run
+notification delivers it; recoveries, ongoing incidents and dry runs do not fail. Recovery can
 dispatch the Collector with a `recovery_slot=` marker using github-actions[bot].
 This is distinct from normal cron-job.org scheduling. Historical marked recovery
 runs were excluded from the 15 normal-run comparison.
