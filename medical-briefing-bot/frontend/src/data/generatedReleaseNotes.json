@@ -1,5 +1,26 @@
 [
   {
+    "id": "2026-12-27-pr-134",
+    "date": "2026.12.27",
+    "category": "운영",
+    "title": "수집 실패 알림 전달",
+    "summary": "PR #134 merge로 반영된 변경입니다.",
+    "issues": [],
+    "changes": [
+      "수집 출처에 새 장애가 발생하면 알림 실행이 실패로 표시되어 GitHub 알림을 받을 수 있습니다.",
+      "보건의료자원포탈의 연속 수집 실패도 알림 대상에 포함합니다."
+    ],
+    "verification": [
+      "PR merge 완료"
+    ],
+    "links": [
+      {
+        "label": "PR #134",
+        "url": "https://github.com/cxr542/medical-briefing-bot/pull/134"
+      }
+    ]
+  },
+  {
     "id": "2026-12-25-pr-132",
     "date": "2026.12.25",
     "category": "버그 수정",
