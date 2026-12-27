@@ -77,7 +77,7 @@ test('runtime and display schedules match the confirmed external dispatch contra
 
 test('Collector remains dispatch-only so GitHub cron cannot duplicate external scheduling', () => {
   assert.deepEqual(workflowTriggers(dailyCollectorWorkflow), ['workflow_dispatch']);
-  assert.match(dailyCollectorWorkflow, /^    runs-on: ubuntu-latest$/m);
+  assert.match(dailyCollectorWorkflow, /^    runs-on: ubuntu-24\.04$/m);
 });
 
 test('Alert Engine retains its independent scheduled recovery evaluator', () => {
@@ -240,4 +240,20 @@ test('repeated non-core degradation is deduplicated until recovery', () => {
     NOW,
   );
   assert.deepEqual(healthy.events.map(event => event.type), ['RECOVERED']);
+});
+
+test('consecutive 보건의료자원포탈 failures alert even while another core source is already failing', () => {
+  const health = {
+    [sourceName]: { count: 0, status: 'FAILED', reason: 'KDCA parsing failed' },
+    '보건의료자원포탈': { count: 0, status: 'FAILED', reason: 'Page.goto timeout' },
+  };
+  const runs = [
+    { id: 2, finished_at: '2026-09-28T06:07:00.000Z', result: 'DEGRADED', source_health: health },
+    { id: 1, finished_at: '2026-09-28T03:07:00.000Z', result: 'DEGRADED', source_health: health },
+  ];
+  const active = { activeIncidents: { [`source:${sourceName}`]: { kind: 'SOURCE_FAILED', name: sourceName } } };
+
+  const result = evaluateCollectorAlerts(runs, active, NOW);
+
+  assert.deepEqual(result.events.map(event => [event.type, event.name]), [['ALERT', '보건의료자원포탈']]);
 });

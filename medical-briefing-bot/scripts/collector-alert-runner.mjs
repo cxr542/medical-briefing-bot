@@ -255,3 +255,10 @@ if (recoveryDecision.dispatch && recoveryDecision.attempt) {
     console.log(`COLLECTOR_RECOVERY slot=${recoveryDecision.attempt.recovery_slot} status=DISPATCHING outcome=AMBIGUOUS no_retry=true`);
   }
 }
+
+// A failed run is the only delivery channel: GitHub notifies on it. Set last, after state is saved.
+const newAlerts = result.events.filter(event => event.type === 'ALERT');
+if (newAlerts.length > 0) {
+  console.error(`ALERT_ENGINE_NEW_ALERT: ${newAlerts.map(event => event.name).join(', ')}`);
+  process.exitCode = 1;
+}
